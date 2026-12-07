@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperMart Inventory System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f6;
+    color: #26332f;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #176b52;
+    color: white;
+    padding: 25px 15px;
+}
+
+.sidebar h2 {
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 7px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #27876a;
+}
+
+main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+header h1 {
+    font-size: 27px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #0000000b;
+}
+
+.card h3 {
+    color: #718078;
+    font-size: 14px;
+}
+
+.card p {
+    font-size: 26px;
+    font-weight: bold;
+    margin-top: 12px;
+    color: #176b52;
+}
+
+.section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.section-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin: 5px;
+}
+
+button {
+    background: #176b52;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #10523e;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #f1f7f4;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.available {
+    background: #d8f5e5;
+    color: #176b52;
+}
+
+.low {
+    background: #fff0cc;
+    color: #a56b00;
+}
+
+.delete {
+    background: #dc4545;
+    padding: 7px 10px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 350px;
+    max-width: 100%;
+}
+
+.modal-content input,
+.modal-content select {
+    width: 100%;
+    margin: 8px 0;
+}
+
+@media(max-width: 900px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+    }
+    main {
+        padding: 15px;
+    }
+    header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .cards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<aside class="sidebar">
+    <h2>🛒 SuperMart</h2>
+    <a href="#" class="active">🏠 Dashboard</a>
+    <a href="#products">📦 Products</a>
+    <a href="#products">📊 Stock Management</a>
+    <a href="#sales">💰 Sales</a>
+    <a href="#suppliers">🚚 Suppliers</a>
+    <a href="#reports">📈 Reports</a>
+</aside>
+
+<main>
+
+<header>
+    <div>
+        <h1>Inventory Dashboard</h1>
+        <p>Welcome to SuperMart Management System</p>
+    </div>
+    <strong>👤 Admin</strong>
+</header>
+
+<div class="cards">
+    <div class="card">
+        <h3>Total Products</h3>
+        <p id="total">5</p>
+    </div>
+
+    <div class="card">
+        <h3>Total Stock Units</h3>
+        <p id="stock">150</p>
+    </div>
+
+    <div class="card">
+        <h3>Low Stock Items</h3>
+        <p id="lowstock">2</p>
+    </div>
+
+    <div class="card">
+        <h3>Today's Sales</h3>
+        <p>₹8,500</p>
+    </div>
+</div>
+
+<div class="section" id="products">
+
+    <div class="section-top">
+        <h2>Product Inventory</h2>
+        <button onclick="openModal()">+ Add Product</button>
+    </div>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search product..."
+        oninput="renderProducts()"
+    >
+
+    <select id="category" onchange="renderProducts()">
+        <option value="">All Categories</option>
+        <option>Grocery</option>
+        <option>Dairy</option>
+        <option>Fruits</option>
+        <option>Bakery</option>
+        <option>Personal Care</option>
+    </select>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="productList"></tbody>
+    </table>
+</div>
+
+<div class="section" id="sales" style="margin-top:25px">
+    <h2>Sales Overview</h2>
+    <p style="margin-top:15px">
+        Today's supermarket sales: ₹8,500
+    </p>
+</div>
+
+<div class="section" id="suppliers" style="margin-top:25px">
+    <h2>Supplier Management</h2>
+    <p style="margin-top:15px">
+        Manage supplier details and deliveries here.
+    </p>
+</div>
+
+<div class="section" id="reports" style="margin-top:25px">
+    <h2>Inventory Reports</h2>
+    <p style="margin-top:15px">
+        View product quantities and low-stock information.
+    </p>
+</div>
+
+</main>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2>Add New Product</h2>
+
+        <input id="name" placeholder="Product Name">
+
+        <select id="newCategory">
+            <option value="">Select Category</option>
+            <option>Grocery</option>
+            <option>Dairy</option>
+            <option>Fruits</option>
+            <option>Bakery</option>
+            <option>Personal Care</option>
+        </select>
+
+        <input id="price" type="number" placeholder="Price">
+        <input id="quantity" type="number" placeholder="Quantity">
+
+        <button onclick="addProduct()">Save Product</button>
+        <button onclick="closeModal()" style="background:#777">
+            Cancel
+        </button>
+    </div>
+</div>
+
+<script>
+let products = [
+    {id:101, name:"Rice 5kg", category:"Grocery", price:350, qty:45},
+    {id:102, name:"Milk 1L", category:"Dairy", price:60, qty:12},
+    {id:103, name:"Bread", category:"Bakery", price:40, qty:8},
+    {id:104, name:"Apples 1kg", category:"Fruits", price:120, qty:30},
+    {id:105, name:"Soap", category:"Personal Care", price:35, qty:55}
+];
+
+function renderProducts() {
+    let search = document.getElementById("search").value.toLowerCase();
+    let category = document.getElementById("category").value;
+
+    let filtered = products.filter(p =>
+        p.name.toLowerCase().includes(search) &&
+        (!category || p.category === category)
+    );
+
+    document.getElementById("productList").innerHTML =
+        filtered.map(p => `
+        <tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.category}</td>
+            <td>₹${p.price}</td>
+            <td>${p.qty}</td>
+            <td>
+                <span class="status ${p.qty <= 15 ? 'low' : 'available'}">
+                    ${p.qty <= 15 ? 'Low Stock' : 'In Stock'}
+                </span>
+            </td>
+            <td>
+                <button class="delete" onclick="deleteProduct(${p.id})">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `).join("");
+
+    document.getElementById("total").innerText = products.length;
+    document.getElementById("stock").innerText =
+        products.reduce((sum,p) => sum + p.qty, 0);
+    document.getElementById("lowstock").innerText =
+        products.filter(p => p.qty <= 15).length;
+}
+
+function openModal() {
+    document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+function addProduct() {
+    let name = document.getElementById("name").value.trim();
+    let category = document.getElementById("newCategory").value;
+    let price = Number(document.getElementById("price").value);
+    let qty = Number(document.getElementById("quantity").value);
+
+    if (!name || !category ||
+        document.getElementById("price").value === "" ||
+        document.getElementById("quantity").value === "" ||
+        price <= 0 || qty < 0) {
+        alert("Please enter valid product details.");
+        return;
+    }
+
+    products.push({
+        id: products.length
+            ? Math.max(...products.map(p => p.id)) + 1 : 101,
+        name, category, price, qty
+    });
+
+    renderProducts();
+    closeModal();
+
+    document.getElementById("name").value = "";
+    document.getElementById("newCategory").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("quantity").value = "";
+
+    alert("Product added successfully!");
+}
+
+function deleteProduct(id) {
+    if (confirm("Are you sure you want to delete this product?")) {
+        products = products.filter(p => p.id !== id);
+        renderProducts();
+    }
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
