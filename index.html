@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperMart Inventory Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>🛒 SuperMart</h2>
+        <p class="side-label">MAIN MENU</p>
+
+        <a href="#dashboard" class="active">🏠 Dashboard</a>
+        <a href="#products">📦 Products</a>
+        <a href="#stock">🔄 Stock Management</a>
+        <a href="#suppliers">🚚 Suppliers</a>
+        <a href="#reports">📊 Reports</a>
+
+        <div class="sidebar-bottom">
+            <p>Inventory System</p>
+            <small>Version 2.0</small>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Inventory Dashboard</h1>
+                <p>Welcome to SuperMart Management System</p>
+            </div>
+            <div class="admin">👤 Admin</div>
+        </header>
+
+        <!-- Dashboard Cards -->
+        <section class="stats" id="dashboard">
+
+            <div class="stat-card">
+                <span>📦 Total Products</span>
+                <h2 id="totalProducts">0</h2>
+                <small>Products registered</small>
+            </div>
+
+            <div class="stat-card">
+                <span>🛍️ Total Stock Units</span>
+                <h2 id="totalStock">0</h2>
+                <small>Available quantity</small>
+            </div>
+
+            <div class="stat-card">
+                <span>⚠️ Low Stock Items</span>
+                <h2 id="lowStock">0</h2>
+                <small>Needs restocking</small>
+            </div>
+
+            <div class="stat-card">
+                <span>💰 Inventory Value</span>
+                <h2 id="inventoryValue">₹0</h2>
+                <small>Based on purchase price</small>
+            </div>
+
+        </section>
+
+        <!-- Products -->
+        <section class="panel" id="products">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Product Management</h2>
+                    <p>Manage your supermarket products</p>
+                </div>
+
+                <button class="primary-btn" onclick="openProductModal()">
+                    + Add Product
+                </button>
+            </div>
+
+            <div class="filters">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="🔍 Search products..."
+                >
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option>Grocery</option>
+                    <option>Dairy</option>
+                    <option>Fruits</option>
+                    <option>Vegetables</option>
+                    <option>Bakery</option>
+                    <option>Beverages</option>
+                    <option>Personal Care</option>
+                >
+                </select>
+
+                <select id="statusFilter">
+                    <option value="">All Stock Status</option>
+                    <option value="In Stock">In Stock</option>
+                    <option value="Low Stock">Low Stock</option>
+                    <option value="Out of Stock">Out of Stock</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable"></tbody>
+                </table>
+            </div>
+
+            <p class="table-note" id="productCount"></p>
+
+        </section>
+
+        <!-- Stock Management -->
+        <section class="panel" id="stock">
+            <div class="section-heading">
+                <div>
+                    <h2>Stock Management</h2>
+                    <p>Update incoming and outgoing stock</p>
+                </div>
+            </div>
+
+            <div class="stock-actions">
+                <button class="stock-in" onclick="openStockModal('IN')">
+                    ⬇ Stock IN
+                </button>
+
+                <button class="stock-out" onclick="openStockModal('OUT')">
+                    ⬆ Stock OUT
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Transaction Type</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Suppliers -->
+        <section class="panel" id="suppliers">
+            <h2>Supplier Management</h2>
+            <p>Supplier management will be connected in the next development stage.</p>
+        </section>
+
+        <!-- Reports -->
+        <section class="panel" id="reports">
+            <h2>Inventory Reports</h2>
+            <p id="reportText">Your inventory summary will appear here.</p>
+        </section>
+
+        <footer>
+            © 2026 SuperMart Inventory Management System
+        </footer>
+
+    </main>
+</div>
+
+<!-- Product Modal -->
+<div class="modal" id="productModal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h2 id="modalTitle">Add New Product</h2>
+            <button class="close-btn" onclick="closeProductModal()">✕</button>
+        </div>
+
+        <form id="productForm">
+            <input type="hidden" id="productId">
+
+            <label>Product Name</label>
+            <input type="text" id="productName"
+                   placeholder="Enter product name" required>
+
+            <label>Category</label>
+            <select id="productCategory" required>
+                <option value="">Select Category</option>
+                <option>Grocery</option>
+                <option>Dairy</option>
+                <option>Fruits</option>
+                <option>Vegetables</option>
+                <option>Bakery</option>
+                <option>Beverages</option>
+                <option>Personal Care</option>
+            </select>
+
+            <label>Selling Price (₹)</label>
+            <input type="number" id="productPrice"
+                   min="0.01" step="0.01" required>
+
+            <label>Quantity</label>
+            <input type="number" id="productQuantity"
+                   min="0" step="1" required>
+
+            <div class="form-buttons">
+                <button type="submit" class="primary-btn">Save Product</button>
+                <button type="button" class="cancel-btn"
+                        onclick="closeProductModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stock Modal -->
+<div class="modal" id="stockModal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h2 id="stockModalTitle">Stock IN</h2>
+            <button class="close-btn" onclick="closeStockModal()">✕</button>
+        </div>
+
+        <form id="stockForm">
+            <input type="hidden" id="stockType">
+
+            <label>Select Product</label>
+            <select id="stockProduct" required></select>
+
+            <label>Enter Quantity</label>
+            <input type="number" id="stockQuantity"
+                   min="1" step="1" required>
+
+            <div class="form-buttons">
+                <button type="submit" class="primary-btn">Update Stock</button>
+                <button type="button" class="cancel-btn"
+                        onclick="closeStockModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
